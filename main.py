@@ -1,6 +1,4 @@
 
-from datetime import datetime
-
 class FoodItem:
     def __init__(self, code, name, category, price, availability):
         self.code = code
@@ -28,18 +26,19 @@ def display():
     c = []
     for item in menu:
         c.append(item.category)
+
     c = set(c)
 
     print("\n======== College Canteen ==========")
 
     for g in c:
-        print("\n", g)
+        print(g)
         for item in menu:
             a = "Unavailable"
             if item.category == g:
                 if item.availability == "Y":
                     a = "Available"
-                print(f"{item.code} - {item.name} - Rs.{item.price} - {a}")
+                print(f"{item.code} - {item.name} - {item.price} - {a}")
 
 
 # SAVE MENU
@@ -51,26 +50,21 @@ def save_menu():
 
 # ORDER STORAGE
 orders = []
-token = 0
 
 
-# LOAD PREVIOUS ORDERS
+# LOAD ORDERS
 def load_orders():
-    global token
-
     try:
         with open("orders.txt", "r") as f:
             for line in f:
                 data = line.strip().split("|")
 
-                if len(data) != 7:
+                if len(data) != 6:
                     continue
 
-                t = data[0]
-                d = data[1]
                 items = []
-                
-                for entry in data[2].split(","):
+
+                for entry in data[1].split(","):
                     parts = entry.split(":")
                     code = parts[0]
                     qty = int(parts[1])
@@ -84,16 +78,13 @@ def load_orders():
                             break
 
                 orders.append({
-                    "token": t,
-                    "date": d,
+                    "date": data[0],
                     "items": items,
-                    "subtotal": float(data[3]),
-                    "gst": float(data[4]),
-                    "total": int(data[5]),
-                    "status": data[6]
+                    "subtotal": float(data[2]),
+                    "gst": float(data[3]),
+                    "total": int(data[4]),
+                    "status": data[5]
                 })
-
-                token = max(token, int(t[1:]))
 
     except FileNotFoundError:
         pass
@@ -103,7 +94,6 @@ def load_orders():
 def save_orders():
     with open("orders.txt", "w") as f:
         for order in orders:
-
             items_data = []
 
             for item in order["items"]:
@@ -114,7 +104,7 @@ def save_orders():
             items_string = ",".join(items_data)
 
             f.write(
-                f'{order["token"]}|{order["date"]}|{items_string}|'
+                f'{order["date"]}|{items_string}|'
                 f'{order["subtotal"]}|{order["gst"]}|'
                 f'{order["total"]}|{order["status"]}\n'
             )
@@ -124,9 +114,7 @@ load_orders()
 
 
 # TAKE ORDER
-def take_order():
-    global token
-
+def take_order(today):
     order = []
     o = "Y"
 
@@ -151,7 +139,6 @@ def take_order():
 
             if quantity <= 0:
                 print("Please enter a valid quantity!")
-
             else:
                 print(f"Total: Rs.{quantity*p}")
                 item["food"] = food
@@ -182,14 +169,7 @@ def take_order():
     gst = subtotal * 0.05
     total = round(subtotal + gst)
 
-    # TOKEN GENERATION
-    token += 1
-    t = "T" + str(token).zfill(3)
-
-    today = datetime.now().strftime("%d-%m-%Y")
-
     new_order = {
-        "token": t,
         "date": today,
         "items": order,
         "subtotal": subtotal,
@@ -201,36 +181,33 @@ def take_order():
     orders.append(new_order)
     save_orders()
 
-    # PRINT BILL
     print("\n========== BILL ==========")
-    print("Token:", t)
+    print("Order number:", len(orders))
     print(f"Subtotal: Rs.{subtotal:.2f}")
     print(f"GST 5%: Rs.{gst:.2f}")
-    print(f"Total (rounded): Rs.{total}")
+    print(f"Total: Rs.{total}")
     print("==========================")
 
 
 # CANCEL ORDER
 def cancel_order():
-    t = input("Enter token number: ").upper()
+    t = int(input("Enter order number: "))
 
-    for order in orders:
-        if order["token"] == t:
+    if t > 0 and t <= len(orders):
+        order = orders[t-1]
 
-            if order["status"] == "PENDING":
-                order["status"] = "CANCELLED"
-                save_orders()
-                print("Order cancelled successfully!")
+        if order["status"] == "PENDING":
+            order["status"] = "CANCELLED"
+            save_orders()
+            print("Order cancelled successfully!")
+        else:
+            print("Order cannot be cancelled!")
 
-            else:
-                print("Order cannot be cancelled!")
-
-            return
-
-    print("Invalid token number!")
+    else:
+        print("Invalid order number!")
 
 
-# ADD MENU ITEM
+# ADD ITEM
 def add_item():
     code = input("Enter food code: ")
 
@@ -242,6 +219,10 @@ def add_item():
     name = input("Enter food name: ")
     category = input("Enter category: ")
     price = int(input("Enter price: "))
+
+    if price <= 0:
+        print("Invalid price!")
+        return
 
     fi = FoodItem(code, name, category, price, "Y")
     menu.append(fi)
@@ -290,38 +271,32 @@ def change_availability():
     print("Invalid food code!")
 
 
-# MARK ORDER AS SERVED
+# MARK AS SERVED
 def mark_served():
-    t = input("Enter token number: ").upper()
+    t = int(input("Enter order number: "))
 
-    for order in orders:
-        if order["token"] == t:
+    if t > 0 and t <= len(orders):
+        order = orders[t-1]
 
-            if order["status"] == "PENDING":
-                order["status"] = "SERVED"
-                save_orders()
-                print("Order marked as served!")
+        if order["status"] == "PENDING":
+            order["status"] = "SERVED"
+            save_orders()
+            print("Order marked as served!")
+        else:
+            print("Order is already completed or cancelled!")
 
-            else:
-                print("Order is already completed or cancelled!")
-
-            return
-
-    print("Invalid token number!")
+    else:
+        print("Invalid order number!")
 
 
 # DAILY SALES REPORT
-def sales_report():
-    today = datetime.now().strftime("%d-%m-%Y")
-
+def sales_report(today):
     count = 0
     revenue = 0
     quantities = {}
 
     for order in orders:
-
         if order["date"] == today and order["status"] != "CANCELLED":
-
             count += 1
             revenue += order["total"]
 
@@ -339,7 +314,6 @@ def sales_report():
     print("Number of orders:", count)
 
     print("\nQuantity sold:")
-
     for name, qty in quantities.items():
         print(name, "-", qty)
 
@@ -348,13 +322,12 @@ def sales_report():
     if quantities:
         top = max(quantities, key=quantities.get)
         print("Top-selling item:", top)
-
     else:
         print("No sales today!")
 
 
-# ADMIN MENU
-def admin():
+# ADMIN
+def admin(today):
     while True:
         print("\n======= ADMIN OPTIONS =======")
         print("1. Add item")
@@ -368,29 +341,24 @@ def admin():
 
         if ch == "1":
             add_item()
-
         elif ch == "2":
             change_price()
-
         elif ch == "3":
             change_availability()
-
         elif ch == "4":
             mark_served()
-
         elif ch == "5":
-            sales_report()
-
+            sales_report(today)
         elif ch == "6":
             break
-
         else:
             print("Invalid choice!")
 
 
 # MAIN PROGRAM
-while True:
+today = input("Enter today's date (DD-MM-YYYY): ")
 
+while True:
     print("\n======= COLLEGE CANTEEN =======")
     print("1. Display menu")
     print("2. Take order")
@@ -402,20 +370,15 @@ while True:
 
     if ch == "1":
         display()
-
     elif ch == "2":
         display()
-        take_order()
-
+        take_order(today)
     elif ch == "3":
         cancel_order()
-
     elif ch == "4":
-        admin()
-
+        admin(today)
     elif ch == "5":
         print("Thank you!")
         break
-
     else:
         print("Invalid choice!")
