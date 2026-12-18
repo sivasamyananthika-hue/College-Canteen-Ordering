@@ -1,4 +1,4 @@
 D01|Masala Dosa|Tiffin|50|Y
 C01|Filter Coffee|Beverages|15|Y
-S01|Samosa|Snacks|12|N
+S01|Samosa|Snacks|12|Y
 I01|Idli|Tiffin|30|Y
