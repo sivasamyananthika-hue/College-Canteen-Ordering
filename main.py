@@ -7,8 +7,6 @@ class FoodItem:
         self.price = price
         self.availability = availability
 
-
-# READ MENU
 menu = []
 
 with open("menu.txt", "r") as f:
@@ -20,8 +18,6 @@ with open("menu.txt", "r") as f:
         fi = FoodItem(data[0], data[1], data[2], data[3], data[4])
         menu.append(fi)
 
-
-# DISPLAY MENU
 def display():
     c = []
     for item in menu:
@@ -40,19 +36,13 @@ def display():
                     a = "Available"
                 print(f"{item.code} - {item.name} - {item.price} - {a}")
 
-
-# SAVE MENU
 def save_menu():
     with open("menu.txt", "w") as f:
         for item in menu:
             f.write(f"{item.code}|{item.name}|{item.category}|{item.price}|{item.availability}\n")
 
-
-# ORDER STORAGE
 orders = []
 
-
-# LOAD ORDERS
 def load_orders():
     try:
         with open("orders.txt", "r") as f:
@@ -89,8 +79,6 @@ def load_orders():
     except FileNotFoundError:
         pass
 
-
-# SAVE ORDERS
 def save_orders():
     with open("orders.txt", "w") as f:
         for order in orders:
@@ -112,8 +100,6 @@ def save_orders():
 
 load_orders()
 
-
-# TAKE ORDER
 def take_order(today):
     order = []
     o = "Y"
@@ -157,7 +143,6 @@ def take_order(today):
         print("No items ordered!")
         return
 
-    # BILL CALCULATION
     print("\nYour order:")
     subtotal = 0
 
@@ -188,8 +173,6 @@ def take_order(today):
     print(f"Total: Rs.{total}")
     print("==========================")
 
-
-# CANCEL ORDER
 def cancel_order():
     t = int(input("Enter order number: "))
 
@@ -206,8 +189,6 @@ def cancel_order():
     else:
         print("Invalid order number!")
 
-
-# ADD ITEM
 def add_item():
     code = input("Enter food code: ")
 
@@ -230,8 +211,6 @@ def add_item():
     save_menu()
     print("Item added successfully!")
 
-
-# CHANGE PRICE
 def change_price():
     code = input("Enter food code: ")
 
@@ -250,8 +229,6 @@ def change_price():
 
     print("Invalid food code!")
 
-
-# CHANGE AVAILABILITY
 def change_availability():
     code = input("Enter food code: ")
 
@@ -270,8 +247,6 @@ def change_availability():
 
     print("Invalid food code!")
 
-
-# MARK AS SERVED
 def mark_served():
     t = int(input("Enter order number: "))
 
@@ -288,8 +263,6 @@ def mark_served():
     else:
         print("Invalid order number!")
 
-
-# DAILY SALES REPORT
 def sales_report(today):
     count = 0
     revenue = 0
@@ -325,8 +298,6 @@ def sales_report(today):
     else:
         print("No sales today!")
 
-
-# ADMIN
 def admin(today):
     while True:
         print("\n======= ADMIN OPTIONS =======")
@@ -354,8 +325,6 @@ def admin(today):
         else:
             print("Invalid choice!")
 
-
-# MAIN PROGRAM
 today = input("Enter today's date (DD-MM-YYYY): ")
 
 while True:
